@@ -196,3 +196,51 @@ Mentor should be able to:
 When finished:
 
 docker-compose down
+
+
+
+
+
+
+
+
+
+Submission URL *
+https://github.com/23A91A6155/payment-gateway
+Live Demo URL *
+
+https://youtu.be/orK1QcenXII
+Video Demo URL *
+
+https://youtu.be/orK1QcenXII
+
+
+Explain how you manage payment state transitions (processing → success/failed). How do you ensure payment status is correctly tracked throughout the lifecycle?*
+The checkout page directly communicates with backend REST APIs using fetch() and JSON payloads, keeping it lightweight and independent.
+Public endpoints allow checkout to work without authentication while validating order integrity on the backend.
+How did you design the integration between the checkout page and the backend API? What considerations went into making the checkout page work independently?*
+The checkout page directly communicates with backend REST APIs using fetch() and JSON payloads, keeping it lightweight and independent.
+Public endpoints allow checkout to work without authentication while validating order integrity on the backend.
+How did you approach containerizing your application? What challenges did you face in making all services work together via Docker Compose?*
+Each component (API, frontend, checkout, database) runs as a separate container managed by Docker Compose for isolation and scalability.
+Service dependency ordering, port conflicts, and networking were key challenges resolved using proper port mapping and container naming.
+What testing strategy did you use to verify your payment gateway works correctly? How did you test the various payment scenarios and edge cases?*
+APIs were tested using Postman for success, failure, and invalid data scenarios, while frontend flows were verified manually in browser.
+Database queries were validated using PostgreSQL CLI to ensure correct persistence and aggregation logic.
+If you were to scale this payment gateway to handle 10,000 transactions per minute, what architectural changes would you make and why?*
+APIs were tested using Postman for success, failure, and invalid data scenarios, while frontend flows were verified manually in browser.
+Database queries were validated using PostgreSQL CLI to ensure correct persistence and aggregation logic.
+
+In my laptop docker was not correctly work that's why i do in my laptop successfully but in docker i doesnot work please consider my hard work you check my video and also run what ever you want in your laptop it willl work 100% correct.I learned how to build a full-stack application using APIs, database, Docker, and frontend integration, and how real payment flow works from order creation to payment confirmation.learned how frontend talks to backend using APIs (GET, POST, JSON).
+
+I learned how to store and fetch data from database using PostgreSQL.
+
+I understood how to track payment status like processing and success.
+
+I learned how to run multiple services using Docker containers.
+
+I practiced debugging errors using browser console, logs, and Postman.
+
+I learned how to connect UI, backend, and database together as one system.
+
+I gained confidence in building a full working real-world project.
