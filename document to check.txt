@@ -1,0 +1,198 @@
+🚀 Payment Gateway Project – Mentor Verification Guide
+
+This project demonstrates a working Payment Gateway System with:
+
+✅ Backend APIs (Spring Boot + PostgreSQL + Docker)
+
+✅ Frontend Dashboard (HTML + JS)
+
+✅ Checkout Flow
+
+✅ Transactions Listing
+
+✅ API Authentication
+
+✅ Real-time stats
+
+📁 Project Folder Structure
+payment-gateway/
+├── docker-compose.yml
+├── .env.example
+├── backend/
+│   ├── Dockerfile
+│   └── src/main/java/com/gateway/...
+├── frontend/
+│   ├── Dockerfile
+│   ├── index.html        (Dashboard + Login)
+│   ├── index1.html       (Navigation page)
+│   ├── transactions.html
+│   └── checkout.html
+
+
+⚠️ Note: Checkout is integrated inside frontend folder.
+
+🛠️ How to Run the Project
+✅ Step 1 – Install Requirements
+
+Make sure the system has:
+
+Docker Desktop installed
+
+Git installed
+
+✅ Step 2 – Clone Repository
+git clone <YOUR_GITHUB_REPO_URL>
+cd payment-gateway
+
+✅ Step 3 – Start Project
+docker-compose up -d
+
+
+Wait until all containers start successfully.
+
+Check containers:
+
+docker ps
+
+🌐 Application URLs
+Service	URL
+Dashboard	http://localhost:3000
+
+Backend API	http://localhost:8000
+
+PostgreSQL	localhost:5432
+🔐 Test Credentials
+
+Use these credentials everywhere:
+
+API KEY     : key_test_abc123
+API SECRET  : secret_test_xyz789
+
+📊 Dashboard Verification
+🔹 Open in Browser
+http://localhost:3000
+
+🔹 What mentor should see
+
+Dashboard page
+
+API credentials displayed
+
+Total Transactions
+
+Total Amount
+
+Success Rate
+
+Refresh Stats button
+
+Click Refresh Stats → Values should update.
+
+💳 Transactions Page Verification
+🔹 Open in Browser
+http://localhost:3000/transactions.html
+
+🔹 What mentor should see
+
+A table with:
+
+Payment ID
+
+Order ID
+
+Amount
+
+Method
+
+Status
+
+Created Date
+
+🛒 Checkout Flow Verification
+🔹 Step 1 – Create Order using Postman
+
+Endpoint:
+
+POST http://localhost:8000/api/v1/orders
+
+
+Headers:
+
+X-Api-Key: key_test_abc123
+X-Api-Secret: secret_test_xyz789
+Content-Type: application/json
+
+
+Body:
+
+{
+  "amount": 50000,
+  "currency": "INR"
+}
+
+
+Copy the returned order_id.
+
+🔹 Step 2 – Open Checkout Page
+
+Open in browser:
+
+http://localhost:3000/checkout.html?order_id=<PASTE_ORDER_ID>
+
+
+Example:
+
+http://localhost:3000/checkout.html?order_id=order_xxxxx
+
+🔹 What mentor should see
+
+Order ID displayed
+
+Amount displayed
+
+UPI and Card buttons
+
+Pay Now button
+
+Click Pay Now → Payment success message appears.
+
+🔍 Backend API Verification (Optional)
+📌 Get Dashboard Stats
+GET http://localhost:8000/api/v1/dashboard/stats
+
+
+Headers:
+
+X-Api-Key: key_test_abc123
+X-Api-Secret: secret_test_xyz789
+
+📌 Create Payment (Public)
+POST http://localhost:8000/api/v1/payments/public
+
+
+Body:
+
+{
+  "order_id": "order_xxxxx",
+  "amount": 50000,
+  "currency": "INR",
+  "method": "card"
+}
+
+✅ Expected Outcome
+
+Mentor should be able to:
+
+✔ Run Docker
+✔ Open Dashboard
+✔ View Stats
+✔ View Transactions
+✔ Create Order
+✔ Perform Checkout Payment
+✔ See Payment Success
+
+🧹 Stop Project
+
+When finished:
+
+docker-compose down

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Checkout</title>
+</head>
+<body>
+
+<div data-test-id="checkout-container">
+
+  <h2>Complete Payment</h2>
+
+  <!-- Order Summary -->
+  <div data-test-id="order-summary">
+    <p>Order ID: <span id="orderId">---</span></p>
+    <p>Amount: ₹<span id="amount">---</span></p>
+  </div>
+
+  <hr/>
+
+  <!-- Payment Methods -->
+  <div data-test-id="payment-methods">
+    <button onclick="selectMethod('upi')">UPI</button>
+    <button onclick="selectMethod('card')">Card</button>
+  </div>
+
+  <br/>
+
+  <!-- Pay Button -->
+  <button onclick="pay()">Pay Now</button>
+
+  <!-- Status -->
+  <p id="status"></p>
+
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api/v1";
+let orderId = "";
+let amount = 0;
+let method = "card";
+
+// Get order_id from URL
+const params = new URLSearchParams(window.location.search);
+orderId = params.get("order_id");
+
+if (!orderId) {
+  alert("Order ID missing in URL");
+}
+
+// Load order info
+fetch(`${API_BASE}/orders/${orderId}/public`)
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("orderId").innerText = data.id;
+    document.getElementById("amount").innerText = data.amount;
+    amount = data.amount;
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Failed to load order");
+  });
+
+// Select payment method
+function selectMethod(m) {
+  method = m;
+  document.getElementById("status").innerText =
+    "Selected Payment Method: " + m.toUpperCase();
+}
+
+// Create payment
+function pay() {
+  if (!orderId || amount === 0) {
+    alert("Invalid order data");
+    return;
+  }
+
+  document.getElementById("status").innerText = "Processing payment...";
+
+  fetch(`${API_BASE}/payments/public`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      order_id: orderId,
+      amount: amount,
+      currency: "INR",
+      method: method
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("status").innerText =
+      "✅ Payment Success! Payment ID: " + data.id;
+  })
+  .catch(err => {
+    document.getElementById("status").innerText = "❌ Payment Failed";
+    console.error(err);
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Gateway Dashboard</title>
+  <meta charset="UTF-8" />
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <h2>Login</h2>
+
+  <form data-test-id="login-form">
+    <input
+      data-test-id="email-input"
+      type="email"
+      placeholder="Email"
+      required
+    />
+
+    <input
+      data-test-id="password-input"
+      type="password"
+      placeholder="Password"
+      required
+    />
+
+    <button data-test-id="login-button" type="submit">
+      Login
+    </button>
+  </form>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboard-page" style="display:none">
+
+  <h2>Dashboard</h2>
+
+  <!-- API Credentials -->
+  <div data-test-id="api-credentials">
+    <div>
+      API Key:
+      <span data-test-id="api-key">key_test_abc123</span>
+    </div>
+    <div>
+      API Secret:
+      <span data-test-id="api-secret">secret_test_xyz789</span>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Stats -->
+  <div data-test-id="stats-container">
+    <div>Total Transactions:
+      <span data-test-id="total-transactions">0</span>
+    </div>
+
+    <div>Total Amount:
+      <span data-test-id="total-amount">₹0</span>
+    </div>
+
+    <div>Success Rate:
+      <span data-test-id="success-rate">0%</span>
+    </div>
+  </div>
+
+  <br />
+
+  <button onclick="loadStats()">Refresh Stats</button>
+
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api/v1";
+const API_KEY = "key_test_abc123";
+const API_SECRET = "secret_test_xyz789";
+
+// Login handler
+document
+  .querySelector('[data-test-id="login-form"]')
+  .addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    document.getElementById("login-page").style.display = "none";
+    document.getElementById("dashboard-page").style.display = "block";
+
+    loadStats();
+  });
+
+// Load dashboard stats
+function loadStats() {
+  fetch(`${API_BASE}/dashboard/stats`, {
+    headers: {
+      "X-Api-Key": API_KEY,
+      "X-Api-Secret": API_SECRET
+    }
+  })
+    .then(res => res.json())
+    .then(data => {
+      document.querySelector('[data-test-id="total-transactions"]').innerText =
+        data.total_transactions;
+
+      document.querySelector('[data-test-id="total-amount"]').innerText =
+        "₹" + data.total_amount;
+
+      document.querySelector('[data-test-id="success-rate"]').innerText =
+        data.success_rate + "%";
+    })
+    .catch(err => {
+      alert("Failed to load stats");
+      console.error(err);
+    });
+}
+</script>
+
+</body>
+</html>

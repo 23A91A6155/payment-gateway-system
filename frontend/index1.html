@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Gateway – Project Portal</title>
+  <meta charset="UTF-8">
+</head>
+<body>
+
+<h1>🚀 Payment Gateway Project</h1>
+<p>Open each module below:</p>
+
+<hr/>
+
+<h2>🔐 Login Page</h2>
+<a href="index.html" target="_blank">
+  👉 Open Login Page
+</a>
+
+<br/><br/>
+
+
+
+<h2>💳 Transactions</h2>
+<a href="transactions.html" target="_blank">
+  👉 View Transactions
+</a>
+
+<br/><br/>
+
+<h2>🛒 Checkout</h2>
+
+<p>Enter Order ID:</p>
+
+<input id="orderInput" placeholder="order_xxxxx" />
+<button onclick="openCheckout()">Open Checkout</button>
+
+<br/><br/>
+
+<hr/>
+
+<script>
+function openCheckout() {
+  const orderId = document.getElementById("orderInput").value.trim();
+  if (!orderId) {
+    alert("Please enter Order ID");
+    return;
+  }
+
+  window.open(
+    `checkout.html?order_id=${orderId}`,
+    "_blank"
+  );
+}
+</script>
+
+</body>
+</html>

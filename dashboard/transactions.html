@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Transactions</title>
+</head>
+<body>
+
+<h2>Transactions</h2>
+
+<table border="1" data-test-id="transactions-table">
+  <thead>
+    <tr>
+      <th>Payment ID</th>
+      <th>Order ID</th>
+      <th>Amount</th>
+      <th>Method</th>
+      <th>Status</th>
+      <th>Created</th>
+    </tr>
+  </thead>
+  <tbody id="table-body"></tbody>
+</table>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api/v1";
+const API_KEY = "key_test_abc123";
+const API_SECRET = "secret_test_xyz789";
+
+function loadTransactions() {
+  fetch(`${API_BASE}/payments`, {
+    headers: {
+      "X-Api-Key": API_KEY,
+      "X-Api-Secret": API_SECRET
+    }
+  })
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("tbody");
+      tbody.innerHTML = "";
+
+      // ✅ If API returns single object, convert to array
+      const payments = Array.isArray(data) ? data : [data];
+
+      payments.forEach(payment => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td>${payment.id || "-"}</td>
+          <td>${payment.orderId || "-"}</td>
+          <td>${payment.amount || "-"}</td>
+          <td>${payment.method || "-"}</td>
+          <td>${payment.status || "-"}</td>
+          <td>${payment.createdAt || "-"}</td>
+        `;
+
+        tbody.appendChild(row);
+      });
+    })
+    .catch(err => {
+      alert("Failed to load transactions");
+      console.error(err);
+    });
+}
+
+loadTransactions();
+</script>
+
+
+</body>
+</html>
