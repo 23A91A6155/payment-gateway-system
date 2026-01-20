@@ -24,7 +24,7 @@ public class PaymentService {
         this.orderRepository = orderRepository;
     }
 
-    // 🔥 THIS FIXES YOUR 500 ERROR
+    // 🔥 CREATE PAYMENT
     @Transactional
     public Payment createPayment(String orderId,
                                  Integer amount,
@@ -40,7 +40,10 @@ public class PaymentService {
 
         // 2️⃣ Create payment
         Payment payment = new Payment();
-        payment.setId("pay_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16));
+        payment.setId("pay_" + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 16));
         payment.setOrderId(order.getId());
         payment.setAmount(amount);
         payment.setCurrency(currency);
@@ -49,7 +52,7 @@ public class PaymentService {
         payment.setCreatedAt(Instant.now());
         payment.setUpdatedAt(Instant.now());
 
-        // 3️⃣ SAVE (TRANSACTIONAL)
+        // 3️⃣ Save
         return paymentRepository.save(payment);
     }
 
@@ -61,19 +64,39 @@ public class PaymentService {
                         "Payment not found"
                 ));
     }
-@Transactional
-public Payment markPaymentSuccess(String paymentId) {
 
-    Payment payment = paymentRepository.findById(paymentId)
+    // ✅ MARK PAYMENT SUCCESS
+    @Transactional
+    public Payment markPaymentSuccess(String paymentId) {
+
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Payment not found"
+                ));
+
+        payment.setStatus("success");
+        payment.setUpdatedAt(Instant.now());
+
+        return paymentRepository.save(payment);
+    }
+    @Transactional
+    public Payment capture(String paymentId, Integer amount) {
+        Payment payment = paymentRepository.findById(paymentId)
             .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Payment not found"
-            ));
+                    HttpStatus.NOT_FOUND, "Payment not found"));
+
+    if (!"processing".equals(payment.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Payment not in capturable state"
+        );
+    }
 
     payment.setStatus("success");
     payment.setUpdatedAt(Instant.now());
-
     return paymentRepository.save(payment);
 }
 
 }
+

@@ -1,6 +1,5 @@
-version: '3.8'
-
 services:
+
   postgres:
     image: postgres:15-alpine
     container_name: pg_gateway
@@ -16,26 +15,60 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis_gateway
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   api:
     build:
       context: ./backend
+      dockerfile: Dockerfile
     container_name: gateway_api
     ports:
       - "8000:8000"
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/payment_gateway
-      PORT: 8000
+      SPRING_DATASOURCE_USERNAME: gateway_user
+      SPRING_DATASOURCE_PASSWORD: gateway_pass
+      REDIS_URL: redis://redis:6379
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    container_name: gateway_worker
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/payment_gateway
+      SPRING_DATASOURCE_USERNAME: gateway_user
+      SPRING_DATASOURCE_PASSWORD: gateway_pass
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
 
   dashboard:
-   image: nginx:alpine
-   ports:
-    - "3000:80"
-   volumes:
-    - ./dashboard:/usr/share/nginx/html
-    
+    image: nginx:alpine
+    container_name: gateway_dashboard
+    ports:
+      - "3005:80"
+    volumes:
+      - ./dashboard:/usr/share/nginx/html
 
   checkout:
     build:
@@ -45,4 +78,3 @@ services:
       - "3001:80"
     depends_on:
       - api
-  

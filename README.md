@@ -1,209 +1,218 @@
-🚀 Payment Gateway Simulation Project
+💳 Payment Gateway System (End-to-End)
 
-A full-stack payment gateway simulation system built using Spring Boot, PostgreSQL, Docker, Nginx, and HTML/JavaScript frontend.
-This project demonstrates order creation, checkout flow, payment processing, dashboard analytics, and transaction tracking.
+This project is a mini payment gateway system built to demonstrate real-world backend architecture, including payments, refunds, webhooks, background workers, dashboard, and checkout UI, all running using Docker Compose.
 
-📌 Features
-✅ Backend (Spring Boot API)
-
-Create Orders
-
-Public Order Fetch (Checkout page)
-
-Create Payments (Authenticated + Public)
-
-Payment Status Tracking
-
-Dashboard Statistics API
-
-PostgreSQL Database Integration
-
-Dockerized Services
-
-✅ Frontend (HTML + JS)
-
-Login Page
-
-Dashboard Page
-
-Transactions Page
-
-Checkout Page
-
-Real-time API integration
-
-✅ Infrastructure
-
-Docker Compose
-
-PostgreSQL database
-
-Nginx frontend server
-
-REST API
-
-🗂️ Project Structure
+Mentors can verify API flow, async workers, database state, and UI integration.
+🏗️ Architecture Overview
 payment-gateway/
+│
+├── backend/              # Spring Boot API + Worker
+│   ├── controllers/
+│   ├── services/
+│   ├── jobs/             # Background jobs (payment, refund, webhook)
+│   ├── repositories/
+│   └── models/
+│
+├── checkout-page/        # Checkout UI (Port 3001)
+│
+├── dashboard/            # Merchant Dashboard (Port 3005)
+│
 ├── docker-compose.yml
-├── .env.example
-├── README.md
-├── backend/
-│   ├── Dockerfile
-│   ├── pom.xml
-│   └── src/main/java/com/gateway/
-│       ├── PaymentGatewayApplication.java
-│       ├── controllers/
-│       │   ├── HealthController.java
-│       │   ├── OrderController.java
-│       │   ├── PaymentController.java
-│       │   └── DashboardController.java
-│       ├── models/
-│       │   ├── Merchant.java
-│       │   ├── Order.java
-│       │   └── Payment.java
-│       ├── repositories/
-│       ├── services/
-│       └── resources/
-│           └── application.properties
-├── frontend/
-│   ├── Dockerfile
-│   ├── index.html        → Login + Dashboard
-│   ├── transactions.html → Transactions table
-│   ├── checkout.html     → Checkout & Payment page
-│   └── index1.html       → Main navigation page
+└── README.md
+⚙️ Tech Stack
 
-⚙️ Environment Configuration
+Backend: Java, Spring Boot
 
-Create a file named .env using this template:
-DATABASE_URL=postgresql://gateway_user:gateway_pass@postgres:5432/payment_gateway
-PORT=8000
+Database: PostgreSQL
 
-# Test merchant credentials
-TEST_MERCHANT_EMAIL=test@example.com
-TEST_API_KEY=key_test_abc123
-TEST_API_SECRET=secret_test_xyz789
+Cache / Queue: Redis
 
-# Payment simulation
-UPI_SUCCESS_RATE=0.90
-CARD_SUCCESS_RATE=0.95
-PROCESSING_DELAY_MIN=5000
-PROCESSING_DELAY_MAX=10000
+Worker: Spring Scheduled Jobs
 
-TEST_MODE=false
-TEST_PAYMENT_SUCCESS=true
-TEST_PROCESSING_DELAY=1000
-WEBHOOK_RETRY_INTERVALS_TEST=false
+Frontend: HTML + JS (Checkout & Dashboard)
 
-▶️ How to Run the Project
-🔹 Step 1: Start Docker
+Containerization: Docker & Docker Compose
 
-From project root folder:
-
-docker-compose up --build
-
-
-Wait until all containers start successfully.
-
-Check running containers:
-
+🚀 How to Run the Project
+1️⃣ Build & Start All Services
+docker compose build --no-cache
+docker compose up -d
+2️⃣ Verify Containers
 docker ps
+You should see:
 
-🔹 Step 2: Verify Backend API
+gateway_api → API (8000)
 
-Open browser or Postman:
+gateway_worker → Background jobs
 
-http://localhost:8000/api/v1/dashboard/stats
+pg_gateway → PostgreSQL
 
+redis_gateway → Redis
 
+gateway_checkout → Checkout UI (3001)
+
+gateway_dashboard → Dashboard UI (3005)
+🌐 Application URLs
+| Service       | URL                                            |
+| ------------- | ---------------------------------------------- |
+| API           | [http://localhost:8000](http://localhost:8000) |
+| Checkout Page | [http://localhost:3001](http://localhost:3001) |
+| Dashboard     | [http://localhost:3005](http://localhost:3005) |
+🔐 Test Merchant Credentials (Pre-Seeded)
+API Key    : key_test_abc123
+API Secret : secret_test_xyz789
+Used in Postman / API calls / Dashboard.
+🔁 Payment Flow (End-to-End)
+Step 1: Create Payment
+POST /api/v1/payments
 Headers:
-
-X-Api-Key: key_test_abc123
-X-Api-Secret: secret_test_xyz789
-
-🔹 Step 3: Open Frontend Pages
-🏠 Dashboard
-http://localhost:3000
-
-
-(or open frontend/index.html)
-
-📋 Transactions Page
-frontend/transactions.html
-
-💳 Checkout Page
-frontend/checkout.html?order_id=YOUR_ORDER_ID
-
-🧪 API Endpoints
-🔹 Create Order
-POST /api/v1/orders
-
-
-Example Body:
-
-{
-  "amount": 50000,
-  "currency": "INR"
+X-Api-Key
+X-Api-Secret
+body:{
+  "order_id": "order_123",
+  "amount": 500,
+  "method": "upi"
 }
+Step 2: Worker Processes Payment
 
-🔹 Public Order Fetch
-GET /api/v1/orders/{order_id}/public
+ProcessPaymentJob runs in background
 
-🔹 Create Payment (Public)
-POST /api/v1/payments/public
+Simulates delay
 
+Marks payment as:
 
-Example Body:
+success or
 
-{
-  "order_id": "order_xxxxx",
-  "amount": 50000,
-  "currency": "INR",
-  "method": "card"
-}
+failed
 
-🔹 Dashboard Stats
-GET /api/v1/dashboard/stats
+Triggers webhook event
 
-
-Headers Required:
-
+Step 3: Verify Payment in DB
+SELECT id, amount, status FROM payments ORDER BY created_at DESC;
+pay_ead87cca54534d8b | 500 | success
+💸 Refund Flow
+Create Refund
+POST /api/v1/refunds
+Headers:
 X-Api-Key
 X-Api-Secret
 
-🧭 Demo Flow (For Mentor)
+{
+  "payment_id": "pay_xxx",
+  "amount": 500
+}
 
-Start Docker containers
 
-Create Order using Postman
+➡️ Status: pending
 
-Copy order_id
+Worker Handles Refund
 
-Open Checkout Page using order_id
+ProcessRefundJob
 
-Complete payment
+Validates payment
 
-Open Transactions Page
+Marks refund as processed
 
-Refresh Dashboard to see stats update
+Sends webhook
 
-🛠️ Technologies Used
+🔔 Webhook System
+1️⃣ List Webhooks
+GET /api/v1/webhooks
+Headers:
+X-Api-Key
+X-Api-Secret
 
-Java 17
 
-Spring Boot 3.x
+Response:
 
-PostgreSQL
+{
+  "data": [
+    {
+      "id": "test-webhook-1",
+      "event": "payment.success",
+      "status": "pending"
+    }
+  ],
+  "total": 1
+}
 
-Docker & Docker Compose
+2️⃣ Retry Webhook
+POST /api/v1/webhooks/{webhook_id}/retry
+Headers:
+X-Api-Key
+X-Api-Secret
 
-Nginx
 
-HTML, CSS, JavaScript
+Response:
 
-REST API
+{
+  "id": "test-webhook-1",
+  "status": "pending",
+  "message": "Webhook retry scheduled"
+}
 
-👨‍💻 Developer
+🧵 Background Worker Jobs
+Job	Purpose
+ProcessPaymentJob	Async payment processing
+ProcessRefundJob	Refund processing
+DeliverWebhookJob	Sends webhook
+WebhookRetryJob	Retry failed webhooks
+DashboardMetricsJob	Prints stats
 
-Name: Akhila Paraselli
-Project: Payment Gateway Simulation
-Purpose: Learning Full Stack Development, API Integration, Dockerization
+Worker logs:
+
+docker logs gateway_worker
+
+📊 Merchant Dashboard (UI)
+
+🔗 http://localhost:3005
+
+Shows:
+
+API Key & Secret
+
+Total Transactions
+
+Total Amount
+
+Success Rate
+
+Refresh button (real DB data)
+
+No login required (test dashboard).
+
+🧾 Checkout Page
+
+🔗 http://localhost:3001
+
+Features:
+
+Pay ₹499
+
+Calls backend APIs
+
+Shows Payment Successful
+
+Updates database
+
+Triggers worker + webhook
+
+🧪 Database Verification (For Mentor)
+docker exec -it pg_gateway psql -U gateway_user -d payment_gateway
+
+
+Check tables:
+
+SELECT * FROM payments;
+SELECT * FROM refunds;
+SELECT * FROM webhook_logs;
+
+✅ What This Project Demonstrates
+
+✔ REST API design
+✔ API authentication (API key & secret)
+✔ Async background processing
+✔ Webhook architecture with retry
+✔ Dockerized microservices
+✔ Database + worker consistency
+✔ End-to-end payment simulation

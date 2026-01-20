@@ -18,6 +18,8 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     boolean existsByOrderId(String orderId);
 
     List<Payment> findByOrderId(String orderId);
+    List<Payment> findByStatus(String status);
+    
     long countByStatus(String status);
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.status = 'success'")
