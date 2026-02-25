@@ -3,9 +3,19 @@ package com.gateway.models;
 import jakarta.persistence.*;
 import java.time.Instant;
 
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+
 @Entity
-@Table(name = "orders")
+@Table(
+    name = "orders",
+    indexes = {
+        @Index(name = "idx_orders_merchant_id", columnList = "merchantId")
+    }
+)
 public class Order {
+    // rest of your code stays same
+
 
     @Id
     @Column(length = 64)

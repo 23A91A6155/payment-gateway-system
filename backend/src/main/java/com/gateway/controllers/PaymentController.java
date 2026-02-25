@@ -29,7 +29,7 @@ public class PaymentController {
         this.paymentRepository = paymentRepository;
     }
 
-    // ✅ CREATE PAYMENT (STABLE VERSION)
+    // ✅ CREATE PAYMENT
     @PostMapping
     public ResponseEntity<?> createPayment(
             @RequestHeader("X-Api-Key") String apiKey,
@@ -42,6 +42,10 @@ public class PaymentController {
         String method = (String) body.get("method");
         Integer amount = (Integer) body.get("amount");
         String currency = (String) body.getOrDefault("currency", "INR");
+
+        String vpa = (String) body.get("vpa");
+        String cardNumber = (String) body.get("card_number");
+        String expiry = (String) body.get("expiry");
 
         if (orderId == null || method == null || amount == null) {
             return ResponseEntity.badRequest().body(
@@ -56,7 +60,10 @@ public class PaymentController {
                 orderId,
                 amount,
                 currency,
-                method
+                method,
+                vpa,
+                cardNumber,
+                expiry
         );
 
         Map<String, Object> response = new HashMap<>();
@@ -92,29 +99,24 @@ public class PaymentController {
         return ResponseEntity.ok(paymentRepository.findAll());
     }
 
-    // ✅ MARK PAYMENT SUCCESS (ONLY NEW ADDITION)
+    // ✅ MARK PAYMENT SUCCESS
     @PutMapping("/{paymentId}/success")
-    public ResponseEntity<?> markPaymentSuccess(
-            @PathVariable String paymentId
-    ) {
+    public ResponseEntity<?> markPaymentSuccess(@PathVariable String paymentId) {
         Payment payment = paymentService.markPaymentSuccess(paymentId);
         return ResponseEntity.ok(payment);
     }
+
+    // ✅ CAPTURE PAYMENT
     @PostMapping("/{paymentId}/capture")
     public ResponseEntity<?> capturePayment(
-        @RequestHeader("X-Api-Key") String apiKey,
-        @RequestHeader("X-Api-Secret") String apiSecret,
-        @PathVariable String paymentId,
-        @RequestBody Map<String, Integer> body
-) {
-    merchantService.authenticate(apiKey, apiSecret);
+            @RequestHeader("X-Api-Key") String apiKey,
+            @RequestHeader("X-Api-Secret") String apiSecret,
+            @PathVariable String paymentId,
+            @RequestBody Map<String, Integer> body
+    ) {
+        merchantService.authenticate(apiKey, apiSecret);
 
-    Payment payment = paymentService.capture(paymentId, body.get("amount"));
-
-    return ResponseEntity.ok(payment);
+        Payment payment = paymentService.capture(paymentId, body.get("amount"));
+        return ResponseEntity.ok(payment);
+    }
 }
-
-}
-
-
-

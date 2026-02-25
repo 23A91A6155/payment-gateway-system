@@ -1,27 +1,47 @@
-const API_BASE = "http://localhost:8000";
+// src/api.js
+
+const API_BASE = "http://localhost:8000/api/v1";
+
+const HEADERS = {
+  "Content-Type": "application/json",
+  "X-Api-Key": "key_test_abc123",
+  "X-Api-Secret": "secret_test_xyz789",
+};
 
 export async function createOrder(amount) {
   const res = await fetch(`${API_BASE}/orders`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-API-KEY": "demo_key_123"
-    },
-    body: JSON.stringify({ amount })
+    headers: HEADERS,
+    body: JSON.stringify({
+      amount: amount * 100, // backend expects paise
+      currency: "INR",
+      receipt: "rcpt_" + Date.now(),
+      notes: { source: "ui" },
+    }),
   });
+
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error("Order failed: " + t);
+  }
+
   return res.json();
 }
 
-export async function payOrder(orderId) {
+export async function payOrder(orderId, data) {
   const res = await fetch(`${API_BASE}/payments`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
+    headers: HEADERS,
     body: JSON.stringify({
-      orderId,
-      method: "CARD"
-    })
+      order_id: orderId,
+      ...data,
+    }),
   });
+
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error("Payment failed: " + t);
+  }
+
   return res.json();
 }

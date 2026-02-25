@@ -76,9 +76,20 @@ package com.gateway.models;
 import jakarta.persistence.*;
 import java.time.Instant;
 
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+
 @Entity
-@Table(name = "payments")
+@Table(
+    name = "payments",
+    indexes = {
+        @Index(name = "idx_payments_order_id", columnList = "orderId"),
+        @Index(name = "idx_payments_status", columnList = "status")
+    }
+)
 public class Payment {
+    // rest of your code stays same
+
 
     @Id
     @Column(length = 64)
@@ -105,6 +116,14 @@ public class Payment {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+    @Column(name = "error_code")
+    private String errorCode;
+
+    @Column(name = "error_description")
+    private String errorDescription;
+
+    
+
     // getters & setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -129,4 +148,11 @@ public class Payment {
 
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getErrorCode() { return errorCode; }
+    public void setErrorCode(String errorCode) { this.errorCode = errorCode; }
+
+    public String getErrorDescription() { return errorDescription; }
+    public void setErrorDescription(String errorDescription) { this.errorDescription = errorDescription; }
+
 }
